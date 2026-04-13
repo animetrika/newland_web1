@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId}
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required)
+    //   - displayName: string
+    //   - photoURL: string
+    //   - minecraftNickname: string
+    //   - role: string (required, enum: ['player', 'moderator', 'admin'])
+    //   - createdAt: timestamp
+    //   - lastLogin: timestamp
+    //
+    // Collection: news
+    // Document ID: {newsId}
+    // Fields:
+    //   - title: string (required)
+    //   - content: string (required)
+    //   - authorId: string (required)
+    //   - authorName: string
+    //   - imageUrl: string
+    //   - createdAt: timestamp (required)
+    //   - category: string (enum: ['update', 'event', 'maintenance'])
+    //
+    // Collection: status
+    // Document ID: current
+    // Fields:
+    //   - online: bool
+    //   - playersOnline: int
+    //   - maxPlayers: int
+    //   - version: string
+    //   - lastUpdated: timestamp
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "saluk1060@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isModerator() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'moderator']);
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role']) &&
+             data.uid is string &&
+             data.email is string &&
+             data.role in ['player', 'moderator', 'admin'] &&
+             (!('minecraftNickname' in data) || (data.minecraftNickname is string && data.minecraftNickname.size() < 32));
+    }
+
+    function isValidNews(data) {
+      return data.keys().hasAll(['title', 'content', 'authorId', 'createdAt']) &&
+             data.title is string && data.title.size() < 200 &&
+             data.content is string && data.content.size() < 10000 &&
+             data.authorId is string &&
+             data.createdAt is timestamp;
+    }
+
+    // Rules
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == 'player';
+      allow update: if (isOwner(userId) && request.resource.data.role == resource.data.role && isValidUser(request.resource.data)) || isAdmin();
+    }
+
+    match /news/{newsId} {
+      allow read: if true;
+      allow create, update: if isModerator() && isValidNews(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /status/current {
+      allow read: if true;
+      allow write: if isModerator();
+    }
+  }
+}

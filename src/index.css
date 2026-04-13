@@ -1,0 +1,102 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  
+  /* Material Design 3 Tonal Palettes (Green/Minecraft theme) */
+  --color-primary: #386a20;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #b8f397;
+  --color-on-primary-container: #042100;
+  
+  --color-secondary: #55624c;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #d9e7cb;
+  --color-on-secondary-container: #131f0d;
+  
+  --color-tertiary: #386666;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #bbebe1;
+  --color-on-tertiary-container: #002021;
+  
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #410002;
+  
+  --color-background: #fdfdf5;
+  --color-on-background: #1a1c18;
+  
+  --color-surface: #fdfdf5;
+  --color-on-surface: #1a1c18;
+  --color-surface-variant: #e0e4d6;
+  --color-on-surface-variant: #44483d;
+  --color-outline: #74796c;
+
+  /* shadcn UI variables mapping */
+  --radius: 1.5rem;
+  --color-border: var(--color-outline);
+  --color-input: var(--color-surface-variant);
+  --color-ring: var(--color-primary);
+  --color-foreground: var(--color-on-background);
+}
+
+@custom-variant dark (&:is(.dark *));
+
+.dark {
+  --color-primary: #9cd67d;
+  --color-on-primary: #0c3900;
+  --color-primary-container: #205107;
+  --color-on-primary-container: #b8f397;
+  
+  --color-secondary: #bdcbb0;
+  --color-on-secondary: #283420;
+  --color-secondary-container: #3e4a35;
+  --color-on-secondary-container: #d9e7cb;
+  
+  --color-tertiary: #a0cfcf;
+  --color-on-tertiary: #003737;
+  --color-tertiary-container: #1e4e4e;
+  --color-on-tertiary-container: #bbebe1;
+  
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
+  
+  --color-background: #1a1c18;
+  --color-on-background: #e3e3dc;
+  
+  --color-surface: #1a1c18;
+  --color-on-surface: #e3e3dc;
+  --color-surface-variant: #44483d;
+  --color-on-surface-variant: #c4c8ba;
+  --color-outline: #8e9285;
+  
+  --color-foreground: var(--color-on-background);
+}
+
+@layer base {
+  body {
+    @apply bg-background text-on-background font-sans antialiased transition-colors duration-300;
+  }
+}
+
+@layer components {
+  .m3-card {
+    @apply bg-surface-variant/30 rounded-3xl p-6 transition-all duration-300 hover:bg-surface-variant/50 border border-outline/5;
+  }
+  
+  .m3-button-filled {
+    @apply bg-primary text-on-primary px-6 py-2.5 rounded-full font-medium transition-all hover:shadow-md active:scale-95;
+  }
+  
+  .m3-button-tonal {
+    @apply bg-secondary-container text-on-secondary-container px-6 py-2.5 rounded-full font-medium transition-all hover:shadow-sm active:scale-95;
+  }
+  
+  .m3-button-outlined {
+    @apply border border-outline text-primary px-6 py-2.5 rounded-full font-medium transition-all hover:bg-primary/5 active:scale-95;
+  }
+}

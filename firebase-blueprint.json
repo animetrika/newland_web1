@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string", "format": "uri" },
+        "minecraftNickname": { "type": "string" },
+        "role": { "type": "string", "enum": ["player", "moderator", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastLogin": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "News": {
+      "title": "News",
+      "description": "Server news and updates",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "category": { "type": "string", "enum": ["update", "event", "maintenance"] }
+      },
+      "required": ["title", "content", "authorId", "createdAt"]
+    },
+    "ServerStatus": {
+      "title": "Server Status",
+      "description": "Current server status and player count",
+      "type": "object",
+      "properties": {
+        "online": { "type": "boolean" },
+        "playersOnline": { "type": "number" },
+        "maxPlayers": { "type": "number" },
+        "version": { "type": "string" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents"
+    },
+    "/news/{newsId}": {
+      "schema": "News",
+      "description": "News articles"
+    },
+    "/status/current": {
+      "schema": "ServerStatus",
+      "description": "Global server status"
+    }
+  }
+}
